@@ -23,8 +23,8 @@ dependencies = [
     "fastapi>=0.100",
     "pydantic>2",
     "pydantic-settings>=2",
-    "rubin-repertoire>=0.12.1",
-    "safir[kafka]>=5",
+    "rubin-repertoire>=4",
+    "safir[kafka]>=16",
     "uvicorn[standard]>=0.34",
     "vo-models>=0.4.2",
 ]
@@ -42,10 +42,11 @@ build-backend = "setuptools.build_meta"
 dev = [
     "asgi-lifespan",
     "coverage[toml]>=5.0.2",
-    "httpx",
+    "httpx2",
     "pytest",
     "pytest-asyncio",
     "pytest-cov",
+    "pytest-httpx2",
     "respx",
     "scriv[toml]",
 ]
