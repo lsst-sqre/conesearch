@@ -6,7 +6,7 @@ from collections.abc import AsyncGenerator
 from typing import cast
 from unittest.mock import AsyncMock
 
-import httpx
+import httpx2
 import pytest
 
 from conesearch.config import CollectionConfig
@@ -154,7 +154,7 @@ async def test_query_returns_error_votable_on_tap_failure(
     async def _tap_error(
         *args: object, **kwargs: object
     ) -> AsyncGenerator[bytes]:
-        raise httpx.ReadTimeout("timed out")
+        raise httpx2.ReadTimeout("timed out")
         yield  # type: ignore[unreachable]
 
     service._execute_tap_query = _tap_error  # type: ignore[method-assign]

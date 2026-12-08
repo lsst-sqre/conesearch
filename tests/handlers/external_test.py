@@ -5,10 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from urllib.parse import parse_qs
 
-import httpx
 import pytest
 import respx
-from httpx import AsyncClient
+from httpx2 import AsyncClient
 
 from conesearch.dependencies.config import config_dependency
 
@@ -58,10 +57,8 @@ async def test_get_capabilities_unknown_collection(
 
 
 @pytest.mark.asyncio
-async def test_query(client: AsyncClient, respx_mock: respx.Router) -> None:
-    respx_mock.post(_TAP_SYNC_URL).mock(
-        return_value=httpx.Response(200, content=_TAP_VOTABLE)
-    )
+async def test_query(client: AsyncClient, httpx2_mock: respx.Router) -> None:
+    httpx2_mock.post(_TAP_SYNC_URL).respond(200, content=_TAP_VOTABLE)
     response = await client.get(
         "/api/conesearch/test/query",
         params={"RA": "150", "DEC": "2", "SR": "0.1"},
@@ -75,11 +72,9 @@ async def test_query(client: AsyncClient, respx_mock: respx.Router) -> None:
 
 @pytest.mark.asyncio
 async def test_query_adql_structure(
-    client: AsyncClient, respx_mock: respx.Router
+    client: AsyncClient, httpx2_mock: respx.Router
 ) -> None:
-    route = respx_mock.post(_TAP_SYNC_URL).mock(
-        return_value=httpx.Response(200, content=_TAP_VOTABLE)
-    )
+    route = httpx2_mock.post(_TAP_SYNC_URL).respond(200, content=_TAP_VOTABLE)
     await client.get(
         "/api/conesearch/test/query",
         params={"RA": "150", "DEC": "2", "SR": "0.5"},
@@ -96,11 +91,9 @@ async def test_query_adql_structure(
 
 @pytest.mark.asyncio
 async def test_query_verb1_selects_minimal_columns(
-    client: AsyncClient, respx_mock: respx.Router
+    client: AsyncClient, httpx2_mock: respx.Router
 ) -> None:
-    route = respx_mock.post(_TAP_SYNC_URL).mock(
-        return_value=httpx.Response(200, content=_TAP_VOTABLE)
-    )
+    route = httpx2_mock.post(_TAP_SYNC_URL).respond(200, content=_TAP_VOTABLE)
     await client.get(
         "/api/conesearch/test/query",
         params={"RA": "150", "DEC": "2", "SR": "0.1", "VERB": "1"},
@@ -115,11 +108,9 @@ async def test_query_verb1_selects_minimal_columns(
 
 @pytest.mark.asyncio
 async def test_query_verb2_includes_extra_columns(
-    client: AsyncClient, respx_mock: respx.Router
+    client: AsyncClient, httpx2_mock: respx.Router
 ) -> None:
-    route = respx_mock.post(_TAP_SYNC_URL).mock(
-        return_value=httpx.Response(200, content=_TAP_VOTABLE)
-    )
+    route = httpx2_mock.post(_TAP_SYNC_URL).respond(200, content=_TAP_VOTABLE)
     await client.get(
         "/api/conesearch/test/query",
         params={"RA": "150", "DEC": "2", "SR": "0.1", "VERB": "2"},
@@ -162,11 +153,9 @@ async def test_query_invalid_dec(client: AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_query_sr_zero_sends_maxrec_zero(
-    client: AsyncClient, respx_mock: respx.Router
+    client: AsyncClient, httpx2_mock: respx.Router
 ) -> None:
-    route = respx_mock.post(_TAP_SYNC_URL).mock(
-        return_value=httpx.Response(200, content=_TAP_VOTABLE)
-    )
+    route = httpx2_mock.post(_TAP_SYNC_URL).respond(200, content=_TAP_VOTABLE)
     await client.get(
         "/api/conesearch/test/query",
         params={"RA": "150", "DEC": "2", "SR": "0"},
@@ -187,7 +176,7 @@ async def test_query_sr_too_large(client: AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_query_tap_votable_error_reported_as_failure(
-    client: AsyncClient, respx_mock: respx.Router
+    client: AsyncClient, httpx2_mock: respx.Router
 ) -> None:
     tap_error = (
         b'<?xml version="1.0"?>'
@@ -195,9 +184,7 @@ async def test_query_tap_votable_error_reported_as_failure(
         b'<INFO name="QUERY_STATUS" value="ERROR">bad query</INFO>'
         b"</RESOURCE></VOTABLE>"
     )
-    respx_mock.post(_TAP_SYNC_URL).mock(
-        return_value=httpx.Response(200, content=tap_error)
-    )
+    httpx2_mock.post(_TAP_SYNC_URL).respond(200, content=tap_error)
     response = await client.get(
         "/api/conesearch/test/query",
         params={"RA": "150", "DEC": "2", "SR": "0.1"},
@@ -238,11 +225,9 @@ async def test_query_invalid_verb(client: AsyncClient) -> None:
 
 @pytest.mark.asyncio
 async def test_query_sends_conesearch_ucd_map(
-    client: AsyncClient, respx_mock: respx.Router
+    client: AsyncClient, httpx2_mock: respx.Router
 ) -> None:
-    route = respx_mock.post(_TAP_SYNC_URL).mock(
-        return_value=httpx.Response(200, content=_TAP_VOTABLE)
-    )
+    route = httpx2_mock.post(_TAP_SYNC_URL).respond(200, content=_TAP_VOTABLE)
     await client.get(
         "/api/conesearch/test/query",
         params={"RA": "150", "DEC": "2", "SR": "0.1"},

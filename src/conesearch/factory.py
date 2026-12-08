@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import httpx
+import httpx2
 from structlog.stdlib import BoundLogger
 
 from .events import Events
@@ -34,7 +34,7 @@ class Factory:
     def __init__(
         self,
         *,
-        http_client: httpx.AsyncClient,
+        http_client: httpx2.AsyncClient,
         delegated_token: str,
         logger: BoundLogger,
         events: Events,
