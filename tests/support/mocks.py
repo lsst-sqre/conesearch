@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, cast
 from unittest.mock import AsyncMock, MagicMock
 
-import httpx
+import httpx2
 from structlog.stdlib import BoundLogger
 
 from conesearch.config import CollectionConfig
@@ -57,7 +57,7 @@ def make_service() -> ConeSearchService:
     events.conesearch_query_failed = MagicMock()
     events.conesearch_query_failed.publish = AsyncMock()
     return ConeSearchService(
-        http_client=httpx.AsyncClient(),
+        http_client=httpx2.AsyncClient(),
         delegated_token="test-token",
         logger=cast("BoundLogger", MagicMock()),
         events=events,
