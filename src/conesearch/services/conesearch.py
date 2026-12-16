@@ -6,7 +6,7 @@ import time
 from collections.abc import AsyncGenerator
 from datetime import timedelta
 
-import httpx
+import httpx2
 from structlog.stdlib import BoundLogger
 
 from conesearch.config import CollectionConfig
@@ -45,7 +45,7 @@ class ConeSearchService:
     def __init__(
         self,
         *,
-        http_client: httpx.AsyncClient,
+        http_client: httpx2.AsyncClient,
         delegated_token: str,
         logger: BoundLogger,
         events: Events,
@@ -315,7 +315,7 @@ class ConeSearchService:
         ------
         RuntimeError
             If the TAP service returns a non-200 status code.
-        httpx.HTTPError
+        httpx2.HTTPError
             If the HTTP request itself fails (timeout, connection error, etc.).
         """
         self._logger.debug(
@@ -456,7 +456,7 @@ class ConeSearchService:
 
         try:
             first_chunk, has_error = await self._peek_tap_response(tap_stream)
-        except (httpx.HTTPError, RuntimeError) as e:
+        except (httpx2.HTTPError, RuntimeError) as e:
             yield await self._fail(
                 str(e), timedelta(seconds=time.monotonic() - start)
             )
